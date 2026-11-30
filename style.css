@@ -32,7 +32,8 @@ body[data-sky="snow"] .sky::after {
 @keyframes rain { to { background-position: -14px 60px; } }
 @keyframes snow { to { background-position: 30px 600px, -20px 350px; } }
 
-.app { max-width: 980px; margin: 0 auto; padding: 20px 16px 32px; display: grid; gap: 16px; }
+.app { max-width: 980px; margin: 0 auto; padding: 20px 16px 32px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.app > *, .now > * { min-width: 0; }
 
 .top { display: flex; gap: 10px; align-items: center; }
 .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text); margin-right: auto;
@@ -101,7 +102,7 @@ body[data-sky="snow"] .sky::after {
 
 .skeleton { opacity: .5; }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
   .top { flex-wrap: wrap; }
   .brand { width: 100%; }
   .search { flex: 1 1 auto; }
