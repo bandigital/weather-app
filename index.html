@@ -7,7 +7,7 @@
   <meta name="description" content="Current weather and 7-day forecast for any city. Built by BAN Digital.">
   <meta name="theme-color" content="#0f1115">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body data-sky="clear-day">
   <div class="sky"></div>
@@ -21,10 +21,10 @@
         <input id="q" type="search" placeholder="Search city…" autocomplete="off" aria-label="Search city">
         <ul id="suggest" class="suggest" role="listbox"></ul>
       </div>
-      <button id="locate" class="icon-btn" title="Use my location" aria-label="Use my location">
+      <button id="locate" type="button" class="icon-btn" title="Use my location" aria-label="Use my location">
         <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>
       </button>
-      <button id="units" class="icon-btn units" title="Switch units" aria-label="Switch units">°C</button>
+      <button id="units" type="button" class="icon-btn units" title="Switch units" aria-label="Switch units">°C</button>
     </header>
 
     <section class="now card" id="now">
@@ -67,6 +67,6 @@
   </main>
 
   <div class="error" id="error" hidden></div>
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

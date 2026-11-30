@@ -112,3 +112,21 @@ body[data-sky="snow"] .sky::after {
   .big-icon { width: 88px; height: 88px; }
   .day { grid-template-columns: 82px 34px 44px 1fr 34px; gap: 8px; }
 }
+
+/* ---------- compact embed mode (?embed=1) ---------- */
+body.embed .top, body.embed .foot { display: none; }
+body.embed .app { padding: 12px 12px 0; gap: 12px; }
+body.embed .card { padding: 16px; border-radius: 16px; }
+body.embed .place h1 { font-size: 24px; }
+body.embed .now { grid-template-columns: 1fr; }
+body.embed .details { grid-column: 1; grid-row: auto; }
+body.embed .temp { font-size: 60px; }
+body.embed .big-icon { width: 80px; height: 80px; }
+.embed-bar { position: sticky; bottom: 0; z-index: 20; display: flex; gap: 8px; align-items: center;
+  margin: 0 -12px; padding: 12px; background: rgba(15, 17, 21, 0.82); border-top: 1px solid var(--line);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.embed-bar .search { flex: 1 1 auto; }
+.embed-bar .suggest { top: auto; bottom: calc(100% + 6px); }
+.go-btn { height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--accent); color: #0f1115;
+  font: inherit; font-weight: 700; cursor: pointer; flex: none; }
+.go-btn:hover { filter: brightness(1.1); }

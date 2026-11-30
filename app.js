@@ -10,8 +10,28 @@
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
   };
 
-  let units = store.get('ban-weather-units', 'C');
-  let place = store.get('ban-weather-place', DEFAULT_CITY);
+  const NEW_YORK = { name: 'New York', admin1: 'New York', country: 'United States', latitude: 40.7128, longitude: -74.006 };
+  const qs = new URLSearchParams(location.search);
+  // ?embed=1 — compact widget for other pages: always starts with New York,
+  // search bar at the bottom, nothing is remembered between visits.
+  const EMBED = qs.has('embed');
+
+  let units = EMBED ? 'C' : store.get('ban-weather-units', 'C');
+  let place = EMBED ? NEW_YORK : store.get('ban-weather-place', DEFAULT_CITY);
+  if (EMBED) {
+    document.body.classList.add('embed');
+    const bar = document.createElement('form');
+    bar.className = 'embed-bar';
+    bar.setAttribute('role', 'search');
+    const search = document.querySelector('.search');
+    const go = document.createElement('button');
+    go.type = 'submit';
+    go.className = 'go-btn';
+    go.textContent = 'Show';
+    bar.append(search, go, $('units'));
+    document.querySelector('.app').appendChild(bar);
+    $('q').placeholder = 'Type any city, e.g. London';
+  }
 
   /* ---------------- icons ---------------- */
   const S = {
@@ -94,7 +114,7 @@
   /* ---------------- weather ---------------- */
   async function loadWeather(p) {
     place = p;
-    store.set('ban-weather-place', p);
+    if (!EMBED) store.set('ban-weather-place', p);
     $('city').textContent = p.name;
     $('meta').textContent = 'Loading…';
     document.querySelector('.app').classList.add('skeleton');
@@ -231,7 +251,7 @@
     } else if (e.key === 'Enter') {
       e.preventDefault();
       if (items.length) choose(active >= 0 ? active : 0);
-      else if (q.value.trim().length >= 2) search(q.value.trim());
+      else if (q.value.trim().length >= 2) search(q.value.trim()).then(() => { if (results.length) choose(0); });
     } else if (e.key === 'Escape') {
       closeSuggest();
     }
@@ -241,6 +261,17 @@
     if (li) { e.preventDefault(); choose(+li.dataset.i); }
   });
   q.addEventListener('blur', () => setTimeout(closeSuggest, 150));
+
+  // embed bar "Show" button: pick the highlighted / first suggestion, or search right away
+  document.querySelector('.embed-bar')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const term = q.value.trim();
+    if (term.length < 2) { q.focus(); return; }
+    const items = list.querySelectorAll('li[data-i]');
+    if (items.length && list.classList.contains('show')) { choose(active >= 0 ? active : 0); return; }
+    await search(term);
+    if (results.length) choose(0);
+  });
 
   /* ---------------- location & units ---------------- */
   $('locate').addEventListener('click', () => {
@@ -266,13 +297,12 @@
   function syncUnitsButton() { $('units').textContent = units === 'C' ? '°F' : '°C'; $('units').title = `Switch to °${units === 'C' ? 'F' : 'C'}`; }
   $('units').addEventListener('click', () => {
     units = units === 'C' ? 'F' : 'C';
-    store.set('ban-weather-units', units);
+    if (!EMBED) store.set('ban-weather-units', units);
     syncUnitsButton();
     loadWeather(place);
   });
 
   /* ---------------- start ---------------- */
-  const qs = new URLSearchParams(location.search);
   syncUnitsButton();
   if (qs.get('city')) {
     q.value = qs.get('city');
