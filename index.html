@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Weather · BAN Digital</title>
+  <meta name="description" content="Current weather and 7-day forecast for any city. Built by BAN Digital.">
+  <meta name="theme-color" content="#0f1115">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-sky="clear-day">
+  <div class="sky"></div>
+
+  <main class="app">
+    <header class="top">
+      <a class="brand" href="https://www.bandigital.xyz" target="_blank" rel="noopener">
+        <img src="assets/logo.svg" alt="" width="26" height="26"> <span>BAN <b>Weather</b></span>
+      </a>
+      <div class="search">
+        <input id="q" type="search" placeholder="Search city…" autocomplete="off" aria-label="Search city">
+        <ul id="suggest" class="suggest" role="listbox"></ul>
+      </div>
+      <button id="locate" class="icon-btn" title="Use my location" aria-label="Use my location">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm8.94 3A9 9 0 0 0 13 3.06V1h-2v2.06A9 9 0 0 0 3.06 11H1v2h2.06A9 9 0 0 0 11 20.94V23h2v-2.06A9 9 0 0 0 20.94 13H23v-2h-2.06zM12 19a7 7 0 1 1 0-14 7 7 0 0 1 0 14z"/></svg>
+      </button>
+      <button id="units" class="icon-btn units" title="Switch units" aria-label="Switch units">°C</button>
+    </header>
+
+    <section class="now card" id="now">
+      <div class="place">
+        <h1 id="city">—</h1>
+        <p id="meta" class="muted">Loading…</p>
+      </div>
+      <div class="now-main">
+        <div id="now-icon" class="big-icon"></div>
+        <div>
+          <div class="temp"><span id="temp">--</span><sup id="unit">°C</sup></div>
+          <div id="desc" class="desc">—</div>
+          <div id="hilo" class="muted"></div>
+        </div>
+      </div>
+      <div class="details">
+        <div><span>Feels like</span><b id="feels">--</b></div>
+        <div><span>Humidity</span><b id="hum">--</b></div>
+        <div><span>Wind</span><b id="wind">--</b></div>
+        <div><span>Pressure</span><b id="pres">--</b></div>
+        <div><span>UV index</span><b id="uv">--</b></div>
+        <div><span>Sunrise / Sunset</span><b id="sun">--</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Next 24 hours</h2>
+      <div class="hours" id="hours"></div>
+    </section>
+
+    <section class="card">
+      <h2>7-day forecast</h2>
+      <div class="days" id="days"></div>
+    </section>
+
+    <footer class="foot muted">
+      Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> ·
+      Made by <a href="https://www.bandigital.xyz" target="_blank" rel="noopener">BAN Digital</a>
+    </footer>
+  </main>
+
+  <div class="error" id="error" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
