@@ -12,11 +12,11 @@
 
 <p align="center"><b>Live:</b> <a href="https://bandigital.github.io/weather-app/">https://bandigital.github.io/weather-app/</a></p>
 
-## ⛅ About
+## About
 
-A weather app that shows current conditions, the next 24 hours and a 7-day forecast for any city. Data comes from [Open-Meteo](https://open-meteo.com/) — free, no API key required.
+A weather app that shows current conditions, the next 24 hours and a 7-day forecast for any city. Data comes from [Open-Meteo](https://open-meteo.com/), free, no API key required.
 
-## ✨ Features
+## Features
 
 - City search with suggestions (keyboard friendly)
 - Weather at your current location
@@ -25,8 +25,12 @@ A weather app that shows current conditions, the next 24 hours and a 7-day forec
 - °C / °F switch, remembered between visits
 - Background sky that changes with the weather and time of day
 - Open a city directly: `?city=Dubai`
+- Russian interface: `?lang=ru`
+- Compact widget for other pages: `?embed=1` (starts with New York, city bar at the bottom)
 
-## 🛠️ Run locally
+The current-location button sends your coordinates to [BigDataCloud](https://www.bigdatacloud.com/) to look up the city name. Nothing is sent until you press it.
+
+## Run locally
 
 ```bash
 git clone https://github.com/bandigital/weather-app.git
@@ -34,7 +38,7 @@ cd weather-app
 python -m http.server 8000   # then open http://localhost:8000
 ```
 
-## 📁 Structure
+## Structure
 
 ```
 index.html   layout
@@ -42,7 +46,7 @@ style.css    styles and sky themes
 app.js       API calls, search, rendering
 ```
 
-## 📬 Contact
+## Contact
 
 **BAN Digital** · Breaking All Norms
 [bandigital.xyz](https://www.bandigital.xyz) · [bandigital1@gmail.com](mailto:bandigital1@gmail.com)

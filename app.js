@@ -15,8 +15,39 @@
   // ?embed=1 — compact widget for other pages: always starts with New York,
   // search bar at the bottom, nothing is remembered between visits.
   const EMBED = qs.has('embed');
+  const RU = qs.get('lang') === 'ru';
+  const LOCALE = RU ? 'ru-RU' : 'en-US';
+  const T = RU ? {
+    loading: 'Загрузка…', failed: 'Не удалось загрузить погоду', failedLong: 'Не удалось загрузить погоду. Проверьте подключение и попробуйте ещё раз.',
+    feels: 'Ощущается', hum: 'Влажность', wind: 'Ветер', pres: 'Давление', uv: 'УФ-индекс', sun: 'Восход / закат',
+    next24: 'Ближайшие 24 часа', week: 'Прогноз на 7 дней', now: 'Сейчас', today: 'Сегодня', tomorrow: 'Завтра',
+    hi: 'Макс', lo: 'Мин', kmh: 'км/ч', mph: 'миль/ч', hpa: 'гПа', uvl: ['Низкий', 'Умеренный', 'Высокий', 'Очень высокий'],
+    notFound: 'Город не найден', searchDown: 'Поиск городов сейчас недоступен.', search: 'Найти город…', embedPh: 'Введите любой город, например Москва',
+    show: 'Показать', locating: 'Определяем местоположение…', noGeo: 'Браузер не поддерживает геолокацию.',
+    denied: 'Доступ к местоположению запрещён. Найдите город через поиск.', myLoc: 'Моё местоположение', switchTo: 'Переключить на',
+    rain: 'осадки',
+  } : {
+    loading: 'Loading…', failed: 'Could not load weather', failedLong: 'Could not load weather data. Check your connection and try again.',
+    feels: 'Feels like', hum: 'Humidity', wind: 'Wind', pres: 'Pressure', uv: 'UV index', sun: 'Sunrise / Sunset',
+    next24: 'Next 24 hours', week: '7-day forecast', now: 'Now', today: 'Today', tomorrow: 'Tomorrow',
+    hi: 'H', lo: 'L', kmh: 'km/h', mph: 'mph', hpa: 'hPa', uvl: ['Low', 'Moderate', 'High', 'Very high'],
+    notFound: 'No cities found', searchDown: 'City search is unavailable right now.', search: 'Search city…', embedPh: 'Type any city, e.g. London',
+    show: 'Show', locating: 'Finding your location…', noGeo: 'Geolocation is not supported by this browser.',
+    denied: 'Location access was denied. Search for a city instead.', myLoc: 'My location', switchTo: 'Switch to',
+    rain: 'rain',
+  };
+  if (RU) {
+    document.documentElement.lang = 'ru';
+    const labels = { feels: 'feels', hum: 'hum', wind: 'wind', pres: 'pres', uv: 'uv', sun: 'sun' };
+    for (const [id, key] of Object.entries(labels)) $(id).previousElementSibling.textContent = T[key];
+    const h2 = document.querySelectorAll('.card h2');
+    h2[0].textContent = T.next24; h2[1].textContent = T.week;
+    $('q').placeholder = T.search;
+  }
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 
   let units = EMBED ? 'C' : store.get('ban-weather-units', 'C');
+  if (RU) Object.assign(NEW_YORK, { name: 'Нью-Йорк', admin1: 'Нью-Йорк', country: 'США' });
   let place = EMBED ? NEW_YORK : store.get('ban-weather-place', DEFAULT_CITY);
   if (EMBED) {
     document.body.classList.add('embed');
@@ -27,10 +58,10 @@
     const go = document.createElement('button');
     go.type = 'submit';
     go.className = 'go-btn';
-    go.textContent = 'Show';
+    go.textContent = T.show;
     bar.append(search, go, $('units'));
     document.querySelector('.app').appendChild(bar);
-    $('q').placeholder = 'Type any city, e.g. London';
+    $('q').placeholder = T.embedPh;
   }
 
   /* ---------------- icons ---------------- */
@@ -76,7 +107,17 @@
     85: ['Snow showers', 'snow'], 86: ['Heavy snow showers', 'snow'],
     95: ['Thunderstorm', 'storm'], 96: ['Thunderstorm with hail', 'storm'], 99: ['Thunderstorm with hail', 'storm'],
   };
-  const wmo = (code) => WMO[code] || ['Unknown', 'cloudy'];
+  const WMO_RU = {
+    0: 'Ясно', 1: 'Преимущественно ясно', 2: 'Переменная облачность', 3: 'Пасмурно', 45: 'Туман', 48: 'Изморозь и туман',
+    51: 'Слабая морось', 53: 'Морось', 55: 'Сильная морось', 56: 'Ледяная морось', 57: 'Ледяная морось',
+    61: 'Небольшой дождь', 63: 'Дождь', 65: 'Сильный дождь', 66: 'Ледяной дождь', 67: 'Ледяной дождь',
+    71: 'Небольшой снег', 73: 'Снег', 75: 'Сильный снег', 77: 'Снежная крупа', 80: 'Ливень', 81: 'Ливень', 82: 'Сильный ливень',
+    85: 'Снегопад', 86: 'Сильный снегопад', 95: 'Гроза', 96: 'Гроза с градом', 99: 'Гроза с градом',
+  };
+  const wmo = (code) => {
+    const [desc, kind] = WMO[code] || ['Unknown', 'cloudy'];
+    return [RU ? (WMO_RU[code] || 'Нет данных') : desc, kind];
+  };
 
   function skyFor(kind, isDay) {
     if (kind === 'clear' || kind === 'partly') return isDay ? 'clear-day' : 'clear-night';
@@ -88,11 +129,12 @@
   /* ---------------- helpers ---------------- */
   const hhmm = (iso) => iso.slice(11, 16);
   const dayName = (dateStr, i) => {
-    if (i === 0) return 'Today';
-    if (i === 1) return 'Tomorrow';
-    return new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' });
+    if (i === 0) return T.today;
+    if (i === 1) return T.tomorrow;
+    const name = new Date(dateStr + 'T12:00:00').toLocaleDateString(LOCALE, { weekday: 'long' });
+    return name.charAt(0).toUpperCase() + name.slice(1);
   };
-  const shortDate = (dateStr) => new Date(dateStr + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const shortDate = (dateStr) => new Date(dateStr + 'T12:00:00').toLocaleDateString(LOCALE, { month: 'short', day: 'numeric' });
   const compass = (deg) => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8];
   const r = Math.round;
 
@@ -112,11 +154,13 @@
   }
 
   /* ---------------- weather ---------------- */
+  let reqId = 0;
   async function loadWeather(p) {
+    const id = ++reqId; // only the newest request may draw (fast city or unit switches)
     place = p;
     if (!EMBED) store.set('ban-weather-place', p);
     $('city').textContent = p.name;
-    $('meta').textContent = 'Loading…';
+    $('meta').textContent = T.loading;
     document.querySelector('.app').classList.add('skeleton');
 
     const params = new URLSearchParams({
@@ -132,13 +176,14 @@
 
     try {
       const data = await getJSON(`https://api.open-meteo.com/v1/forecast?${params}`);
-      render(data, p);
+      if (id === reqId) render(data, p);
     } catch (e) {
+      if (id !== reqId) return;
       console.error(e);
-      $('meta').textContent = 'Could not load weather';
-      showError('Could not load weather data. Check your connection and try again.');
+      $('meta').textContent = T.failed;
+      showError(T.failedLong);
     } finally {
-      document.querySelector('.app').classList.remove('skeleton');
+      if (id === reqId) document.querySelector('.app').classList.remove('skeleton');
     }
   }
 
@@ -147,25 +192,25 @@
     const [desc, kind] = wmo(c.weather_code);
     const isDay = c.is_day === 1;
     const deg = '°';
-    const windUnit = units === 'F' ? 'mph' : 'km/h';
+    const windUnit = units === 'F' ? T.mph : T.kmh;
 
     document.body.dataset.sky = skyFor(kind, isDay);
     document.title = `${r(c.temperature_2m)}${deg} ${p.name} · BAN Weather`;
 
     $('city').textContent = p.name;
-    const localTime = new Date(c.time + ':00').toLocaleString('en-US', { weekday: 'long', hour: '2-digit', minute: '2-digit', hour12: false });
+    const localTime = new Date(c.time + ':00').toLocaleString(LOCALE, { weekday: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
     $('meta').textContent = [p.admin1, p.country].filter(Boolean).join(', ') + (p.country || p.admin1 ? ' · ' : '') + localTime;
     $('now-icon').innerHTML = icon(kind, isDay);
     $('temp').textContent = r(c.temperature_2m);
     $('unit').textContent = deg + units;
     $('desc').textContent = desc;
-    $('hilo').textContent = `H: ${r(d.daily.temperature_2m_max[0])}${deg}  ·  L: ${r(d.daily.temperature_2m_min[0])}${deg}`;
+    $('hilo').textContent = `${T.hi}: ${r(d.daily.temperature_2m_max[0])}${deg}  ·  ${T.lo}: ${r(d.daily.temperature_2m_min[0])}${deg}`;
     $('feels').textContent = `${r(c.apparent_temperature)}${deg}`;
     $('hum').textContent = `${r(c.relative_humidity_2m)}%`;
     $('wind').textContent = `${r(c.wind_speed_10m)} ${windUnit} ${compass(c.wind_direction_10m)}`;
-    $('pres').textContent = `${r(c.surface_pressure)} hPa`;
+    $('pres').textContent = `${r(c.surface_pressure)} ${T.hpa}`;
     const uv = d.daily.uv_index_max[0];
-    $('uv').textContent = uv == null ? '—' : `${uv.toFixed(1)} ${uv < 3 ? 'Low' : uv < 6 ? 'Moderate' : uv < 8 ? 'High' : 'Very high'}`;
+    $('uv').textContent = uv == null ? '—' : `${uv.toFixed(1)} ${T.uvl[uv < 3 ? 0 : uv < 6 ? 1 : uv < 8 ? 2 : 3]}`;
     $('sun').textContent = `${hhmm(d.daily.sunrise[0])} / ${hhmm(d.daily.sunset[0])}`;
 
     // next 24 hours, starting from the current hour
@@ -177,7 +222,7 @@
       const [, k] = wmo(d.hourly.weather_code[i]);
       const pp = d.hourly.precipitation_probability[i];
       hours.push(`<div class="hour${i === start ? ' now-h' : ''}">
-        <div class="t">${i === start ? 'Now' : hhmm(d.hourly.time[i])}</div>
+        <div class="t">${i === start ? T.now : hhmm(d.hourly.time[i])}</div>
         ${icon(k, d.hourly.is_day[i] === 1)}
         <div class="v">${r(d.hourly.temperature_2m[i])}${deg}</div>
         <div class="p">${pp >= 20 ? pp + '%' : ''}</div>
@@ -193,12 +238,12 @@
       const [dd, k] = wmo(d.daily.weather_code[i]);
       const pp = d.daily.precipitation_probability_max[i];
       const left = ((mins[i] - lo) / span) * 100, width = ((maxs[i] - mins[i]) / span) * 100;
-      return `<div class="day" title="${dd}">
+      return `<div class="day" title="${esc(dd)}">
         <div class="name">${dayName(t, i)}<small>${shortDate(t)}</small></div>
         ${icon(k, true)}
         <div class="lo">${r(mins[i])}${deg}</div>
         <div><div class="bar"><i style="left:${left}%;width:${Math.max(width, 4)}%"></i></div>
-          <div class="p">${pp >= 20 ? '💧 ' + pp + '%' : ''}</div></div>
+          <div class="p">${pp >= 20 ? `${T.rain} ${pp}%` : ''}</div></div>
         <div>${r(maxs[i])}${deg}</div>
       </div>`;
     }).join('');
@@ -213,16 +258,17 @@
   async function search(term) {
     lastQuery = term;
     try {
-      const data = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=6&language=en&format=json`);
+      const data = await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=6&language=${RU ? 'ru' : 'en'}&format=json`);
       if (term !== lastQuery) return; // a newer query is on the way
       results = data.results || [];
       active = -1;
       list.innerHTML = results.length
-        ? results.map((p, i) => `<li role="option" data-i="${i}">${p.name}<small>${[p.admin1, p.country].filter(Boolean).join(', ')}</small></li>`).join('')
-        : '<li class="muted">No cities found</li>';
+        ? results.map((p, i) => `<li role="option" data-i="${i}">${esc(p.name)}<small>${esc([p.admin1, p.country].filter(Boolean).join(', '))}</small></li>`).join('')
+        : `<li class="muted">${T.notFound}</li>`;
       list.classList.add('show');
     } catch (e) {
-      showError('City search is unavailable right now.');
+      if (term === lastQuery) results = [];
+      showError(T.searchDown);
     }
   }
 
@@ -237,6 +283,8 @@
 
   q.addEventListener('input', () => {
     clearTimeout(debounce);
+    // old suggestions belong to the old text: drop them so Enter cannot pick them
+    results = []; list.innerHTML = ''; lastQuery = '';
     const term = q.value.trim();
     if (term.length < 2) { closeSuggest(); return; }
     debounce = setTimeout(() => search(term), 250);
@@ -275,13 +323,13 @@
 
   /* ---------------- location & units ---------------- */
   $('locate').addEventListener('click', () => {
-    if (!navigator.geolocation) { showError('Geolocation is not supported by this browser.'); return; }
-    $('meta').textContent = 'Finding your location…';
+    if (!navigator.geolocation) { showError(T.noGeo); return; }
+    $('meta').textContent = T.locating;
     navigator.geolocation.getCurrentPosition(async (pos) => {
       const { latitude, longitude } = pos.coords;
-      let name = 'My location', country = '', admin1 = '';
+      let name = T.myLoc, country = '', admin1 = '';
       try {
-        const g = await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`);
+        const g = await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${RU ? 'ru' : 'en'}`);
         name = g.city || g.locality || name;
         country = g.countryName || '';
         admin1 = g.principalSubdivision || '';
@@ -289,12 +337,12 @@
       loadWeather({ name, admin1, country, latitude, longitude });
     }, () => {
       $('meta').textContent = '';
-      showError('Location access was denied. Search for a city instead.');
+      showError(T.denied);
       loadWeather(place);
     }, { timeout: 10000 });
   });
 
-  function syncUnitsButton() { $('units').textContent = units === 'C' ? '°F' : '°C'; $('units').title = `Switch to °${units === 'C' ? 'F' : 'C'}`; }
+  function syncUnitsButton() { $('units').textContent = units === 'C' ? '°F' : '°C'; $('units').title = `${T.switchTo} °${units === 'C' ? 'F' : 'C'}`; }
   $('units').addEventListener('click', () => {
     units = units === 'C' ? 'F' : 'C';
     if (!EMBED) store.set('ban-weather-units', units);
